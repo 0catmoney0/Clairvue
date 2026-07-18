@@ -191,15 +191,10 @@
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
             <circle cx="12" cy="13" r="4"></circle>
           </svg>
-          <p data-i18n="empty">Aucune photo pour le moment</p>
+          <p id="vfEmptyText" data-i18n="empty">Aucune photo pour le moment</p>
         </div>
+        <video id="cameraVideo" autoplay playsinline muted style="display:none; width:100%; height:100%; object-fit:cover;"></video>
         <div class="imgwrap" id="imgwrap"><img id="preview"></div>
-        <div class="vf-overlay" id="vfOverlay">
-          <div class="spinner"></div>
-          <span id="vfStatus" data-i18n="reading">Lecture du texte…</span>
-          <div class="progress-bar"><div class="progress-bar-fill" id="progressFill"></div></div>
-          <span class="vf-sub" id="vfSub"></span>
-        </div>
       </div>
       <div class="capture-bar">
         <button class="side-btn" id="btnGallery" aria-label="Galerie">
@@ -223,6 +218,13 @@
     <div class="empty-result" id="emptyResult">
       <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"></path></svg>
       <p data-i18n="noResult">Prends une photo depuis l'onglet Scanner pour voir la traduction ici.</p>
+    </div>
+
+    <div class="empty-result" id="loadingResult" style="display:none;">
+      <div class="spinner" style="width:32px;height:32px;border-width:4px;"></div>
+      <p id="resultStatus" data-i18n="reading" style="color:var(--accent); font-weight:700;">Lecture du texte…</p>
+      <div class="progress-bar"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <p id="resultSub" style="font-size:11.5px;"></p>
     </div>
 
     <div class="result" id="result" style="display:none;">
@@ -310,16 +312,16 @@ const LANG_NAMES = {
 function langName(code){ return (LANG_NAMES[uiLang] && LANG_NAMES[uiLang][code]) || LANG_NAMES.en[code] || code; }
 
 const STRINGS = {
-  fr: {tagline:'100% open source · sans API', tabScan:'Scanner', tabResult:'Résultat', uiLangLabel:"Langue de l'application", sourceLangLabel:'Langue du texte à lire', targetLangLabel:'Traduire vers', empty:'Aucune photo pour le moment', reading:'Lecture du texte…', translating:'Traduction…', loadingModel:'Téléchargement du modèle…', source:'Source', translatedTo:'Traduit en', copy:'Copier le texte', newPhoto:'Nouvelle photo', copied:'Texte copié ✓', legend:'Cadres détectés automatiquement sur la photo (position réelle, pas une estimation).', noResult:"Prends une photo depuis l'onglet Scanner pour voir la traduction ici.", blocksTitle:'Texte détecté et traduit', aboutNote:"ClairVue lit et traduit tes photos entièrement dans ton téléphone, avec des modèles open source (Tesseract.js pour la lecture, Helsinki-NLP/OPUS-MT pour la traduction). Aucune donnée n'est envoyée à un serveur.", retry:'Réessayer', noText:"Aucun texte détecté sur cette photo. Essaie une photo plus nette ou vérifie la langue sélectionnée.", firstRun:"Premier lancement : téléchargement des modèles open source (~50 à 150 Mo selon les langues). Ensuite, tout reste en mémoire sur ton téléphone et c'est rapide."},
-  en: {tagline:'100% open source · no API', tabScan:'Scan', tabResult:'Result', uiLangLabel:'App language', sourceLangLabel:'Text language', targetLangLabel:'Translate to', empty:'No photo yet', reading:'Reading text…', translating:'Translating…', loadingModel:'Downloading model…', source:'Source', translatedTo:'Translated to', copy:'Copy text', newPhoto:'New photo', copied:'Text copied ✓', legend:'Boxes detected automatically on the photo (real position, not an estimate).', noResult:'Take a photo from the Scan tab to see the translation here.', blocksTitle:'Detected & translated text', aboutNote:"ClairVue reads and translates your photos entirely on your phone, using open-source models (Tesseract.js for reading, Helsinki-NLP/OPUS-MT for translation). No data is sent to any server.", retry:'Retry', noText:'No text detected in this photo. Try a clearer photo or check the selected language.', firstRun:'First run: downloading open-source models (~50-150MB depending on languages). After that, everything stays cached on your phone and is fast.'},
-  es: {tagline:'100% código abierto · sin API', tabScan:'Escanear', tabResult:'Resultado', uiLangLabel:'Idioma de la app', sourceLangLabel:'Idioma del texto', targetLangLabel:'Traducir a', empty:'Sin foto por ahora', reading:'Leyendo texto…', translating:'Traduciendo…', loadingModel:'Descargando modelo…', source:'Fuente', translatedTo:'Traducido a', copy:'Copiar texto', newPhoto:'Nueva foto', copied:'Texto copiado ✓', legend:'Recuadros detectados automáticamente en la foto (posición real, no estimada).', noResult:'Toma una foto desde Escanear para ver la traducción aquí.', blocksTitle:'Texto detectado y traducido', aboutNote:'ClairVue lee y traduce tus fotos enteramente en tu teléfono, con modelos de código abierto. No se envían datos a ningún servidor.', retry:'Reintentar', noText:'No se detectó texto en esta foto.', firstRun:'Primer uso: descargando modelos (~50-150MB). Luego todo queda guardado y es rápido.'},
-  de: {tagline:'100% Open Source · keine API', tabScan:'Scannen', tabResult:'Ergebnis', uiLangLabel:'App-Sprache', sourceLangLabel:'Sprache des Textes', targetLangLabel:'Übersetzen nach', empty:'Noch kein Foto', reading:'Text wird gelesen…', translating:'Übersetzung…', loadingModel:'Modell wird geladen…', source:'Quelle', translatedTo:'Übersetzt nach', copy:'Text kopieren', newPhoto:'Neues Foto', copied:'Text kopiert ✓', legend:'Automatisch erkannte Kästen auf dem Foto (echte Position, keine Schätzung).', noResult:'Mach ein Foto im Tab Scannen, um die Übersetzung hier zu sehen.', blocksTitle:'Erkannter und übersetzter Text', aboutNote:'ClairVue liest und übersetzt deine Fotos komplett auf deinem Telefon mit Open-Source-Modellen. Keine Daten werden an einen Server gesendet.', retry:'Erneut versuchen', noText:'Kein Text auf diesem Foto erkannt.', firstRun:'Erster Start: Modelle werden geladen (~50-150MB). Danach bleibt alles gespeichert und ist schnell.'},
-  it: {tagline:'100% open source · senza API', tabScan:'Scansiona', tabResult:'Risultato', uiLangLabel:"Lingua dell'app", sourceLangLabel:'Lingua del testo', targetLangLabel:'Traduci in', empty:'Nessuna foto per ora', reading:'Lettura del testo…', translating:'Traduzione…', loadingModel:'Download del modello…', source:'Fonte', translatedTo:'Tradotto in', copy:'Copia testo', newPhoto:'Nuova foto', copied:'Testo copiato ✓', legend:'Riquadri rilevati automaticamente sulla foto (posizione reale, non stimata).', noResult:'Scatta una foto da Scansiona per vedere qui la traduzione.', blocksTitle:'Testo rilevato e tradotto', aboutNote:'ClairVue legge e traduce le tue foto interamente sul telefono, con modelli open source. Nessun dato viene inviato a un server.', retry:'Riprova', noText:'Nessun testo rilevato in questa foto.', firstRun:'Primo avvio: download dei modelli (~50-150MB). Poi tutto resta salvato ed è veloce.'},
-  pt: {tagline:'100% open source · sem API', tabScan:'Digitalizar', tabResult:'Resultado', uiLangLabel:'Idioma do app', sourceLangLabel:'Idioma do texto', targetLangLabel:'Traduzir para', empty:'Nenhuma foto ainda', reading:'Lendo texto…', translating:'Traduzindo…', loadingModel:'Baixando modelo…', source:'Fonte', translatedTo:'Traduzido para', copy:'Copiar texto', newPhoto:'Nova foto', copied:'Texto copiado ✓', legend:'Quadros detectados automaticamente na foto (posição real, não estimada).', noResult:'Tire uma foto em Digitalizar para ver a tradução aqui.', blocksTitle:'Texto detectado e traduzido', aboutNote:'ClairVue lê e traduz suas fotos inteiramente no telefone, com modelos open source. Nenhum dado é enviado a um servidor.', retry:'Tentar novamente', noText:'Nenhum texto detectado nesta foto.', firstRun:'Primeira vez: baixando modelos (~50-150MB). Depois tudo fica salvo e é rápido.'},
-  ar: {tagline:'مفتوح المصدر بالكامل · بدون API', tabScan:'مسح', tabResult:'النتيجة', uiLangLabel:'لغة التطبيق', sourceLangLabel:'لغة النص', targetLangLabel:'ترجم إلى', empty:'لا توجد صورة بعد', reading:'جارٍ قراءة النص…', translating:'جارٍ الترجمة…', loadingModel:'جارٍ تحميل النموذج…', source:'المصدر', translatedTo:'مترجم إلى', copy:'نسخ النص', newPhoto:'صورة جديدة', copied:'تم نسخ النص ✓', legend:'إطارات مكتشفة تلقائيًا على الصورة (موقع حقيقي، وليس تقديرًا).', noResult:'التقط صورة من تبويب المسح لرؤية الترجمة هنا.', blocksTitle:'النص المكتشف والمترجم', aboutNote:'يقرأ ClairVue ويترجم صورك بالكامل على هاتفك باستخدام نماذج مفتوحة المصدر. لا يتم إرسال أي بيانات إلى خادم.', retry:'إعادة المحاولة', noText:'لم يتم اكتشاف نص في هذه الصورة.', firstRun:'أول تشغيل: تحميل النماذج (~50-150 ميغابايت). بعد ذلك يبقى كل شيء محفوظًا وسريعًا.'},
-  zh: {tagline:'100% 开源 · 无需API', tabScan:'扫描', tabResult:'结果', uiLangLabel:'应用语言', sourceLangLabel:'文本语言', targetLangLabel:'翻译成', empty:'暂无照片', reading:'正在读取文字…', translating:'正在翻译…', loadingModel:'正在下载模型…', source:'原文语言', translatedTo:'已翻译成', copy:'复制文本', newPhoto:'重新拍照', copied:'已复制 ✓', legend:'照片上自动检测到的方框（真实位置，非估算）。', noResult:'请在"扫描"标签页拍照，翻译结果会显示在这里。', blocksTitle:'检测并翻译的文字', aboutNote:'ClairVue 完全在你的手机上读取和翻译照片，使用开源模型。不会向任何服务器发送数据。', retry:'重试', noText:'未在此照片中检测到文字。', firstRun:'首次运行：正在下载模型（约50-150MB）。之后一切都会保存并变得很快。'},
-  ja: {tagline:'完全オープンソース・API不使用', tabScan:'スキャン', tabResult:'結果', uiLangLabel:'アプリの言語', sourceLangLabel:'テキストの言語', targetLangLabel:'翻訳先', empty:'まだ写真がありません', reading:'テキストを読み取り中…', translating:'翻訳中…', loadingModel:'モデルをダウンロード中…', source:'元の言語', translatedTo:'翻訳先', copy:'テキストをコピー', newPhoto:'新しい写真', copied:'コピーしました ✓', legend:'写真上で自動検出された枠（実際の位置、推定ではありません）。', noResult:'スキャンタブで写真を撮ると、ここに翻訳が表示されます。', blocksTitle:'検出・翻訳されたテキスト', aboutNote:'ClairVueはオープンソースモデルを使い、写真の読み取りと翻訳をすべて端末内で行います。サーバーにデータは送信されません。', retry:'再試行', noText:'この写真からテキストが検出されませんでした。', firstRun:'初回起動：モデルをダウンロード中（約50〜150MB）。その後は保存され高速になります。'},
-  ru: {tagline:'100% открытый код · без API', tabScan:'Скан', tabResult:'Результат', uiLangLabel:'Язык приложения', sourceLangLabel:'Язык текста', targetLangLabel:'Перевести на', empty:'Пока нет фото', reading:'Чтение текста…', translating:'Перевод…', loadingModel:'Загрузка модели…', source:'Источник', translatedTo:'Переведено на', copy:'Скопировать текст', newPhoto:'Новое фото', copied:'Текст скопирован ✓', legend:'Рамки, обнаруженные автоматически на фото (реальное положение, не оценка).', noResult:'Сделайте фото на вкладке «Скан», чтобы увидеть перевод здесь.', blocksTitle:'Обнаруженный и переведённый текст', aboutNote:'ClairVue читает и переводит фото полностью на твоём телефоне, используя модели с открытым кодом. Данные никуда не отправляются.', retry:'Повторить', noText:'Текст на этом фото не обнаружен.', firstRun:'Первый запуск: загрузка моделей (~50-150 МБ). Затем всё сохраняется и работает быстро.'},
+  fr: {tagline:'100% open source · sans API', tabScan:'Scanner', tabResult:'Résultat', uiLangLabel:"Langue de l'application", sourceLangLabel:'Langue du texte à lire', targetLangLabel:'Traduire vers', empty:'Aucune photo pour le moment', reading:'Lecture du texte…', translating:'Traduction…', loadingModel:'Téléchargement du modèle…', source:'Source', translatedTo:'Traduit en', copy:'Copier le texte', newPhoto:'Nouvelle photo', copied:'Texte copié ✓', legend:'Cadres détectés automatiquement sur la photo (position réelle, pas une estimation).', noResult:"Prends une photo depuis l'onglet Scanner pour voir la traduction ici.", blocksTitle:'Texte détecté et traduit', aboutNote:"ClairVue lit et traduit tes photos entièrement dans ton téléphone, avec des modèles open source (Tesseract.js pour la lecture, Helsinki-NLP/OPUS-MT pour la traduction). Aucune donnée n'est envoyée à un serveur.", retry:'Réessayer', noText:"Aucun texte détecté sur cette photo. Essaie une photo plus nette ou vérifie la langue sélectionnée.", firstRun:"Premier lancement : téléchargement des modèles open source (~50 à 150 Mo selon les langues). Ensuite, tout reste en mémoire sur ton téléphone et c'est rapide.", cameraDenied:"Caméra indisponible ou refusée — utilise le bouton galerie, ou autorise l'accès à la caméra dans les réglages de Safari."},
+  en: {tagline:'100% open source · no API', tabScan:'Scan', tabResult:'Result', uiLangLabel:'App language', sourceLangLabel:'Text language', targetLangLabel:'Translate to', empty:'No photo yet', reading:'Reading text…', translating:'Translating…', loadingModel:'Downloading model…', source:'Source', translatedTo:'Translated to', copy:'Copy text', newPhoto:'New photo', copied:'Text copied ✓', legend:'Boxes detected automatically on the photo (real position, not an estimate).', noResult:'Take a photo from the Scan tab to see the translation here.', blocksTitle:'Detected & translated text', aboutNote:"ClairVue reads and translates your photos entirely on your phone, using open-source models (Tesseract.js for reading, Helsinki-NLP/OPUS-MT for translation). No data is sent to any server.", retry:'Retry', noText:'No text detected in this photo. Try a clearer photo or check the selected language.', firstRun:'First run: downloading open-source models (~50-150MB depending on languages). After that, everything stays cached on your phone and is fast.', cameraDenied:"Camera unavailable or denied — use the gallery button, or allow camera access in Safari settings."},
+  es: {tagline:'100% código abierto · sin API', tabScan:'Escanear', tabResult:'Resultado', uiLangLabel:'Idioma de la app', sourceLangLabel:'Idioma del texto', targetLangLabel:'Traducir a', empty:'Sin foto por ahora', reading:'Leyendo texto…', translating:'Traduciendo…', loadingModel:'Descargando modelo…', source:'Fuente', translatedTo:'Traducido a', copy:'Copiar texto', newPhoto:'Nueva foto', copied:'Texto copiado ✓', legend:'Recuadros detectados automáticamente en la foto (posición real, no estimada).', noResult:'Toma una foto desde Escanear para ver la traducción aquí.', blocksTitle:'Texto detectado y traducido', aboutNote:'ClairVue lee y traduce tus fotos enteramente en tu teléfono, con modelos de código abierto. No se envían datos a ningún servidor.', retry:'Reintentar', noText:'No se detectó texto en esta foto.', firstRun:'Primer uso: descargando modelos (~50-150MB). Luego todo queda guardado y es rápido.', cameraDenied:"Cámara no disponible o denegada — usa el botón de galería, o permite el acceso a la cámara en los ajustes de Safari."},
+  de: {tagline:'100% Open Source · keine API', tabScan:'Scannen', tabResult:'Ergebnis', uiLangLabel:'App-Sprache', sourceLangLabel:'Sprache des Textes', targetLangLabel:'Übersetzen nach', empty:'Noch kein Foto', reading:'Text wird gelesen…', translating:'Übersetzung…', loadingModel:'Modell wird geladen…', source:'Quelle', translatedTo:'Übersetzt nach', copy:'Text kopieren', newPhoto:'Neues Foto', copied:'Text kopiert ✓', legend:'Automatisch erkannte Kästen auf dem Foto (echte Position, keine Schätzung).', noResult:'Mach ein Foto im Tab Scannen, um die Übersetzung hier zu sehen.', blocksTitle:'Erkannter und übersetzter Text', aboutNote:'ClairVue liest und übersetzt deine Fotos komplett auf deinem Telefon mit Open-Source-Modellen. Keine Daten werden an einen Server gesendet.', retry:'Erneut versuchen', noText:'Kein Text auf diesem Foto erkannt.', firstRun:'Erster Start: Modelle werden geladen (~50-150MB). Danach bleibt alles gespeichert und ist schnell.', cameraDenied:"Kamera nicht verfügbar oder abgelehnt — nutze die Galerie-Schaltfläche oder erlaube den Kamerazugriff in den Safari-Einstellungen."},
+  it: {tagline:'100% open source · senza API', tabScan:'Scansiona', tabResult:'Risultato', uiLangLabel:"Lingua dell'app", sourceLangLabel:'Lingua del testo', targetLangLabel:'Traduci in', empty:'Nessuna foto per ora', reading:'Lettura del testo…', translating:'Traduzione…', loadingModel:'Download del modello…', source:'Fonte', translatedTo:'Tradotto in', copy:'Copia testo', newPhoto:'Nuova foto', copied:'Testo copiato ✓', legend:'Riquadri rilevati automaticamente sulla foto (posizione reale, non stimata).', noResult:'Scatta una foto da Scansiona per vedere qui la traduzione.', blocksTitle:'Testo rilevato e tradotto', aboutNote:'ClairVue legge e traduce le tue foto interamente sul telefono, con modelli open source. Nessun dato viene inviato a un server.', retry:'Riprova', noText:'Nessun testo rilevato in questa foto.', firstRun:'Primo avvio: download dei modelli (~50-150MB). Poi tutto resta salvato ed è veloce.', cameraDenied:"Fotocamera non disponibile o rifiutata — usa il pulsante galleria, oppure consenti l'accesso alla fotocamera nelle impostazioni di Safari."},
+  pt: {tagline:'100% open source · sem API', tabScan:'Digitalizar', tabResult:'Resultado', uiLangLabel:'Idioma do app', sourceLangLabel:'Idioma do texto', targetLangLabel:'Traduzir para', empty:'Nenhuma foto ainda', reading:'Lendo texto…', translating:'Traduzindo…', loadingModel:'Baixando modelo…', source:'Fonte', translatedTo:'Traduzido para', copy:'Copiar texto', newPhoto:'Nova foto', copied:'Texto copiado ✓', legend:'Quadros detectados automaticamente na foto (posição real, não estimada).', noResult:'Tire uma foto em Digitalizar para ver a tradução aqui.', blocksTitle:'Texto detectado e traduzido', aboutNote:'ClairVue lê e traduz suas fotos inteiramente no telefone, com modelos open source. Nenhum dado é enviado a um servidor.', retry:'Tentar novamente', noText:'Nenhum texto detectado nesta foto.', firstRun:'Primeira vez: baixando modelos (~50-150MB). Depois tudo fica salvo e é rápido.', cameraDenied:"Câmera indisponível ou negada — use o botão da galeria, ou permita o acesso à câmera nas configurações do Safari."},
+  ar: {tagline:'مفتوح المصدر بالكامل · بدون API', tabScan:'مسح', tabResult:'النتيجة', uiLangLabel:'لغة التطبيق', sourceLangLabel:'لغة النص', targetLangLabel:'ترجم إلى', empty:'لا توجد صورة بعد', reading:'جارٍ قراءة النص…', translating:'جارٍ الترجمة…', loadingModel:'جارٍ تحميل النموذج…', source:'المصدر', translatedTo:'مترجم إلى', copy:'نسخ النص', newPhoto:'صورة جديدة', copied:'تم نسخ النص ✓', legend:'إطارات مكتشفة تلقائيًا على الصورة (موقع حقيقي، وليس تقديرًا).', noResult:'التقط صورة من تبويب المسح لرؤية الترجمة هنا.', blocksTitle:'النص المكتشف والمترجم', aboutNote:'يقرأ ClairVue ويترجم صورك بالكامل على هاتفك باستخدام نماذج مفتوحة المصدر. لا يتم إرسال أي بيانات إلى خادم.', retry:'إعادة المحاولة', noText:'لم يتم اكتشاف نص في هذه الصورة.', firstRun:'أول تشغيل: تحميل النماذج (~50-150 ميغابايت). بعد ذلك يبقى كل شيء محفوظًا وسريعًا.', cameraDenied:"الكاميرا غير متاحة أو مرفوضة — استخدم زر المعرض، أو اسمح بالوصول إلى الكاميرا في إعدادات Safari."},
+  zh: {tagline:'100% 开源 · 无需API', tabScan:'扫描', tabResult:'结果', uiLangLabel:'应用语言', sourceLangLabel:'文本语言', targetLangLabel:'翻译成', empty:'暂无照片', reading:'正在读取文字…', translating:'正在翻译…', loadingModel:'正在下载模型…', source:'原文语言', translatedTo:'已翻译成', copy:'复制文本', newPhoto:'重新拍照', copied:'已复制 ✓', legend:'照片上自动检测到的方框（真实位置，非估算）。', noResult:'请在"扫描"标签页拍照，翻译结果会显示在这里。', blocksTitle:'检测并翻译的文字', aboutNote:'ClairVue 完全在你的手机上读取和翻译照片，使用开源模型。不会向任何服务器发送数据。', retry:'重试', noText:'未在此照片中检测到文字。', firstRun:'首次运行：正在下载模型（约50-150MB）。之后一切都会保存并变得很快。', cameraDenied:"相机不可用或被拒绝——请使用相册按钮，或在 Safari 设置中允许访问相机。"},
+  ja: {tagline:'完全オープンソース・API不使用', tabScan:'スキャン', tabResult:'結果', uiLangLabel:'アプリの言語', sourceLangLabel:'テキストの言語', targetLangLabel:'翻訳先', empty:'まだ写真がありません', reading:'テキストを読み取り中…', translating:'翻訳中…', loadingModel:'モデルをダウンロード中…', source:'元の言語', translatedTo:'翻訳先', copy:'テキストをコピー', newPhoto:'新しい写真', copied:'コピーしました ✓', legend:'写真上で自動検出された枠（実際の位置、推定ではありません）。', noResult:'スキャンタブで写真を撮ると、ここに翻訳が表示されます。', blocksTitle:'検出・翻訳されたテキスト', aboutNote:'ClairVueはオープンソースモデルを使い、写真の読み取りと翻訳をすべて端末内で行います。サーバーにデータは送信されません。', retry:'再試行', noText:'この写真からテキストが検出されませんでした。', firstRun:'初回起動：モデルをダウンロード中（約50〜150MB）。その後は保存され高速になります。', cameraDenied:"カメラが利用できないか拒否されました — ギャラリーボタンを使うか、Safariの設定でカメラへのアクセスを許可してください。"},
+  ru: {tagline:'100% открытый код · без API', tabScan:'Скан', tabResult:'Результат', uiLangLabel:'Язык приложения', sourceLangLabel:'Язык текста', targetLangLabel:'Перевести на', empty:'Пока нет фото', reading:'Чтение текста…', translating:'Перевод…', loadingModel:'Загрузка модели…', source:'Источник', translatedTo:'Переведено на', copy:'Скопировать текст', newPhoto:'Новое фото', copied:'Текст скопирован ✓', legend:'Рамки, обнаруженные автоматически на фото (реальное положение, не оценка).', noResult:'Сделайте фото на вкладке «Скан», чтобы увидеть перевод здесь.', blocksTitle:'Обнаруженный и переведённый текст', aboutNote:'ClairVue читает и переводит фото полностью на твоём телефоне, используя модели с открытым кодом. Данные никуда не отправляются.', retry:'Повторить', noText:'Текст на этом фото не обнаружен.', firstRun:'Первый запуск: загрузка моделей (~50-150 МБ). Затем всё сохраняется и работает быстро.', cameraDenied:"Камера недоступна или доступ отклонён — используйте кнопку галереи или разрешите доступ к камере в настройках Safari."},
 };
 
 const PALETTE = ['#2F5FFF','#FF6B4A','#0EA5A5','#B5642B','#8B5CF6','#E0447A','#3D9A3D','#C99A1F'];
@@ -348,6 +350,8 @@ function showView(name){
   viewResult.classList.toggle('active', name === 'result');
   tabScan.classList.toggle('active', name === 'scan');
   tabResult.classList.toggle('active', name === 'result');
+  if(name === 'scan' && imgwrap.style.display !== 'block'){ startCamera(); }
+  else{ stopCamera(); }
 }
 tabScan.onclick = ()=> showView('scan');
 tabResult.onclick = ()=>{ if(hasResult) showView('result'); };
@@ -397,15 +401,17 @@ sheetBackdrop.onclick = closeSheet;
 
 const cameraInput = document.getElementById('cameraInput');
 const galleryInput = document.getElementById('galleryInput');
+const cameraVideo = document.getElementById('cameraVideo');
 const preview = document.getElementById('preview');
 const imgwrap = document.getElementById('imgwrap');
 const vfEmpty = document.getElementById('vfEmpty');
-const vfOverlay = document.getElementById('vfOverlay');
-const vfStatus = document.getElementById('vfStatus');
-const vfSub = document.getElementById('vfSub');
+const vfEmptyText = document.getElementById('vfEmptyText');
+const resultStatus = document.getElementById('resultStatus');
+const resultSub = document.getElementById('resultSub');
 const progressFill = document.getElementById('progressFill');
 const errorBox = document.getElementById('errorBox');
 const emptyResult = document.getElementById('emptyResult');
+const loadingResult = document.getElementById('loadingResult');
 const result = document.getElementById('result');
 const resultMeta = document.getElementById('resultMeta');
 const segmentsBody = document.getElementById('segmentsBody');
@@ -415,17 +421,72 @@ const resultImg = document.getElementById('resultImg');
 const toast = document.getElementById('toast');
 const btnCameraEl = document.getElementById('btnCamera');
 
-document.getElementById('btnCamera').onclick = ()=> cameraInput.click();
+let cameraStream = null;
+let cameraActive = false;
+
+async function startCamera(){
+  if(cameraActive) return;
+  try{
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false
+    });
+    cameraVideo.srcObject = cameraStream;
+    cameraVideo.style.display = 'block';
+    vfEmpty.style.display = 'none';
+    cameraActive = true;
+  }catch(e){
+    // Caméra refusée / indisponible : on garde le bouton galerie, et le
+    // déclencheur ouvrira le sélecteur natif à la place.
+    cameraActive = false;
+    vfEmpty.style.display = 'flex';
+    vfEmptyText.textContent = t('cameraDenied');
+  }
+}
+
+function stopCamera(){
+  if(cameraStream){
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+  cameraActive = false;
+  cameraVideo.style.display = 'none';
+}
+
+function captureFromVideo(){
+  const maxDim = 1600;
+  let w = cameraVideo.videoWidth, h = cameraVideo.videoHeight;
+  if(!w || !h) return;
+  if(w > maxDim || h > maxDim){
+    if(w > h){ h = Math.round(h * maxDim / w); w = maxDim; }
+    else{ w = Math.round(w * maxDim / h); h = maxDim; }
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(cameraVideo, 0, 0, w, h);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+  preview.src = dataUrl;
+  imgwrap.style.display = 'block';
+  cameraVideo.style.display = 'none';
+  processImage(dataUrl, w, h);
+}
+
+document.getElementById('btnCamera').onclick = ()=>{
+  if(cameraActive){ captureFromVideo(); }
+  else{ cameraInput.click(); }
+};
 document.getElementById('btnGallery').onclick = ()=> galleryInput.click();
 document.getElementById('btnNew').onclick = ()=>{
   imgwrap.style.display = 'none';
-  vfEmpty.style.display = 'flex';
   errorBox.classList.remove('show');
   hasResult = false;
   tabResult.disabled = true;
   result.style.display = 'none';
+  loadingResult.style.display = 'none';
   emptyResult.style.display = 'flex';
   showView('scan');
+  startCamera();
 };
 
 cameraInput.onchange = (e)=> handleFile(e.target.files[0]);
@@ -439,8 +500,8 @@ function showToast(msg){
 
 function setProgress(pct, statusKey, sub){
   progressFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
-  if(statusKey) vfStatus.textContent = t(statusKey);
-  vfSub.textContent = sub || '';
+  if(statusKey) resultStatus.textContent = t(statusKey);
+  resultSub.textContent = sub || '';
 }
 
 function handleFile(file){
@@ -465,6 +526,7 @@ function handleFile(file){
       preview.src = dataUrl;
       imgwrap.style.display = 'block';
       vfEmpty.style.display = 'none';
+      stopCamera();
       processImage(dataUrl, w, h);
     };
     img.onerror = ()=>{
@@ -477,12 +539,12 @@ function handleFile(file){
 }
 
 async function processImage(dataUrl, imgW, imgH){
-  vfOverlay.classList.add('show');
   btnCameraEl.disabled = true;
   tabResult.disabled = false;
   showView('result');
   emptyResult.style.display = 'none';
   result.style.display = 'none';
+  loadingResult.style.display = 'flex';
   setProgress(2, 'loadingModel', t('firstRun'));
 
   try{
@@ -532,10 +594,12 @@ async function processImage(dataUrl, imgW, imgH){
     }
 
     setProgress(100, 'translating', '');
+    loadingResult.style.display = 'none';
     displayResult(segments, dataUrl);
     hasResult = true;
 
   }catch(err){
+    loadingResult.style.display = 'none';
     showView('scan');
     errorBox.innerHTML = '';
     const msg = document.createElement('div');
@@ -543,7 +607,6 @@ async function processImage(dataUrl, imgW, imgH){
     errorBox.appendChild(msg);
     errorBox.classList.add('show');
   }finally{
-    vfOverlay.classList.remove('show');
     btnCameraEl.disabled = false;
   }
 }
@@ -654,6 +717,7 @@ document.getElementById('btnCopy').onclick = ()=>{
 };
 
 applyStrings();
+startCamera();
 
 });
 </script>
