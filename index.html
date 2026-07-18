@@ -379,8 +379,8 @@ const LANG_NAMES = {
 function langName(code){ return (LANG_NAMES[uiLang] && LANG_NAMES[uiLang][code]) || LANG_NAMES.en[code] || code; }
 
 const STRINGS = {
-  fr: {tagline:'100% open source · sans API', tabScan:'Scanner', tabResult:'Résultat', uiLangLabel:"Langue de l'application", sourceLangLabel:'Langue du texte à lire', targetLangLabel:'Traduire vers', empty:'Aucune photo pour le moment', reading:'Lecture du texte…', translating:'Traduction…', loadingModel:'Téléchargement du modèle…', source:'Source', translatedTo:'Traduit en', copy:'Copier le texte', newPhoto:'Nouvelle photo', copied:'Texte copié ✓', legend:'Cadres détectés automatiquement sur la photo (position réelle, pas une estimation).', noResult:"Prends une photo depuis l'onglet Scanner pour voir la traduction ici.", blocksTitle:'Texte détecté et traduit', viewTrans:'Traduction', viewOrig:'Original', viewBoxes:'Zones', firstUse:'', aboutNote:"ClairVue lit et traduit tes photos entièrement dans ton téléphone, avec des modèles open source (Tesseract.js pour la lecture, Helsinki-NLP/OPUS-MT pour la traduction). Aucune donnée n'est envoyée à un serveur.", retry:'Réessayer', noText:"Aucun texte détecté sur cette photo. Essaie une photo plus nette ou vérifie la langue sélectionnée.", firstRun:"Premier lancement : téléchargement des modèles open source (~50 à 150 Mo selon les langues). Ensuite, tout reste en mémoire sur ton téléphone et c'est rapide.", cameraDenied:"Caméra indisponible ou refusée — utilise le bouton galerie, ou autorise l'accès à la caméra dans les réglages de Safari.", holdSteady:"Reste immobile…", tooBlurry:"Photo trop floue pour être lue correctement. Reprends la photo en tenant le téléphone bien immobile."},
-  en: {tagline:'100% open source · no API', tabScan:'Scan', tabResult:'Result', uiLangLabel:'App language', sourceLangLabel:'Text language', targetLangLabel:'Translate to', empty:'No photo yet', reading:'Reading text…', translating:'Translating…', loadingModel:'Downloading model…', source:'Source', translatedTo:'Translated to', copy:'Copy text', newPhoto:'New photo', copied:'Text copied ✓', legend:'Boxes detected automatically on the photo (real position, not an estimate).', noResult:'Take a photo from the Scan tab to see the translation here.', blocksTitle:'Detected & translated text', viewTrans:'Translation', viewOrig:'Original', viewBoxes:'Zones', firstUse:'', aboutNote:"ClairVue reads and translates your photos entirely on your phone, using open-source models (Tesseract.js for reading, Helsinki-NLP/OPUS-MT for translation). No data is sent to any server.", retry:'Retry', noText:'No text detected in this photo. Try a clearer photo or check the selected language.', firstRun:'First run: downloading open-source models (~50-150MB depending on languages). After that, everything stays cached on your phone and is fast.', cameraDenied:"Camera unavailable or denied — use the gallery button, or allow camera access in Safari settings.", holdSteady:"Hold steady…", tooBlurry:"Photo too blurry to read correctly. Retake it holding the phone steady."},
+  fr: {tagline:'100% open source · sans API', tabScan:'Scanner', tabResult:'Résultat', uiLangLabel:"Langue de l'application", sourceLangLabel:'Langue du texte à lire', targetLangLabel:'Traduire vers', empty:'Aucune photo pour le moment', reading:'Lecture du texte…', translating:'Traduction…', loadingModel:'Téléchargement du modèle…', source:'Source', translatedTo:'Traduit en', copy:'Copier le texte', newPhoto:'Nouvelle photo', copied:'Texte copié ✓', legend:'Cadres détectés automatiquement sur la photo (position réelle, pas une estimation).', noResult:"Prends une photo depuis l'onglet Scanner pour voir la traduction ici.", blocksTitle:'Texte détecté et traduit', viewTrans:'Traduction', viewOrig:'Original', viewBoxes:'Zones', firstUse:'', aboutNote:"ClairVue lit et traduit tes photos entièrement dans ton téléphone, avec des modèles open source (Tesseract.js pour la lecture, Helsinki-NLP/OPUS-MT pour la traduction). Aucune donnée n'est envoyée à un serveur.", retry:'Réessayer', noText:"Aucun texte détecté. Vérifie surtout que « Langue du texte à lire » correspond bien à la langue SUR la photo (ex. Japonais pour du japonais), puis reprends la photo bien à plat, nette et éclairée.", firstRun:"Premier lancement : téléchargement des modèles open source (~50 à 150 Mo selon les langues). Ensuite, tout reste en mémoire sur ton téléphone et c'est rapide.", cameraDenied:"Caméra indisponible ou refusée — utilise le bouton galerie, ou autorise l'accès à la caméra dans les réglages de Safari.", holdSteady:"Reste immobile…", tooBlurry:"Photo trop floue pour être lue correctement. Reprends la photo en tenant le téléphone bien immobile."},
+  en: {tagline:'100% open source · no API', tabScan:'Scan', tabResult:'Result', uiLangLabel:'App language', sourceLangLabel:'Text language', targetLangLabel:'Translate to', empty:'No photo yet', reading:'Reading text…', translating:'Translating…', loadingModel:'Downloading model…', source:'Source', translatedTo:'Translated to', copy:'Copy text', newPhoto:'New photo', copied:'Text copied ✓', legend:'Boxes detected automatically on the photo (real position, not an estimate).', noResult:'Take a photo from the Scan tab to see the translation here.', blocksTitle:'Detected & translated text', viewTrans:'Translation', viewOrig:'Original', viewBoxes:'Zones', firstUse:'', aboutNote:"ClairVue reads and translates your photos entirely on your phone, using open-source models (Tesseract.js for reading, Helsinki-NLP/OPUS-MT for translation). No data is sent to any server.", retry:'Retry', noText:'No text detected. Make sure "Text language" matches the language ON the photo (e.g. Japanese for Japanese text), then retake it flat, sharp and well lit.', firstRun:'First run: downloading open-source models (~50-150MB depending on languages). After that, everything stays cached on your phone and is fast.', cameraDenied:"Camera unavailable or denied — use the gallery button, or allow camera access in Safari settings.", holdSteady:"Hold steady…", tooBlurry:"Photo too blurry to read correctly. Retake it holding the phone steady."},
   es: {tagline:'100% código abierto · sin API', tabScan:'Escanear', tabResult:'Resultado', uiLangLabel:'Idioma de la app', sourceLangLabel:'Idioma del texto', targetLangLabel:'Traducir a', empty:'Sin foto por ahora', reading:'Leyendo texto…', translating:'Traduciendo…', loadingModel:'Descargando modelo…', source:'Fuente', translatedTo:'Traducido a', copy:'Copiar texto', newPhoto:'Nueva foto', copied:'Texto copiado ✓', legend:'Recuadros detectados automáticamente en la foto (posición real, no estimada).', noResult:'Toma una foto desde Escanear para ver la traducción aquí.', blocksTitle:'Texto detectado y traducido', aboutNote:'ClairVue lee y traduce tus fotos enteramente en tu teléfono, con modelos de código abierto. No se envían datos a ningún servidor.', retry:'Reintentar', noText:'No se detectó texto en esta foto.', firstRun:'Primer uso: descargando modelos (~50-150MB). Luego todo queda guardado y es rápido.', cameraDenied:"Cámara no disponible o denegada — usa el botón de galería, o permite el acceso a la cámara en los ajustes de Safari.", holdSteady:"Mantén el teléfono quieto…", tooBlurry:"Foto demasiado borrosa para leerla correctamente. Repite la foto sujetando el teléfono con firmeza."},
   de: {tagline:'100% Open Source · keine API', tabScan:'Scannen', tabResult:'Ergebnis', uiLangLabel:'App-Sprache', sourceLangLabel:'Sprache des Textes', targetLangLabel:'Übersetzen nach', empty:'Noch kein Foto', reading:'Text wird gelesen…', translating:'Übersetzung…', loadingModel:'Modell wird geladen…', source:'Quelle', translatedTo:'Übersetzt nach', copy:'Text kopieren', newPhoto:'Neues Foto', copied:'Text kopiert ✓', legend:'Automatisch erkannte Kästen auf dem Foto (echte Position, keine Schätzung).', noResult:'Mach ein Foto im Tab Scannen, um die Übersetzung hier zu sehen.', blocksTitle:'Erkannter und übersetzter Text', aboutNote:'ClairVue liest und übersetzt deine Fotos komplett auf deinem Telefon mit Open-Source-Modellen. Keine Daten werden an einen Server gesendet.', retry:'Erneut versuchen', noText:'Kein Text auf diesem Foto erkannt.', firstRun:'Erster Start: Modelle werden geladen (~50-150MB). Danach bleibt alles gespeichert und ist schnell.', cameraDenied:"Kamera nicht verfügbar oder abgelehnt — nutze die Galerie-Schaltfläche oder erlaube den Kamerazugriff in den Safari-Einstellungen.", holdSteady:"Halte das Handy ruhig…", tooBlurry:"Foto zu unscharf, um sie korrekt zu lesen. Mach das Foto erneut und halte das Telefon ruhig."},
   it: {tagline:'100% open source · senza API', tabScan:'Scansiona', tabResult:'Risultato', uiLangLabel:"Lingua dell'app", sourceLangLabel:'Lingua del testo', targetLangLabel:'Traduci in', empty:'Nessuna foto per ora', reading:'Lettura del testo…', translating:'Traduzione…', loadingModel:'Download del modello…', source:'Fonte', translatedTo:'Tradotto in', copy:'Copia testo', newPhoto:'Nuova foto', copied:'Testo copiato ✓', legend:'Riquadri rilevati automaticamente sulla foto (posizione reale, non stimata).', noResult:'Scatta una foto da Scansiona per vedere qui la traduzione.', blocksTitle:'Testo rilevato e tradotto', aboutNote:'ClairVue legge e traduce le tue foto interamente sul telefono, con modelli open source. Nessun dato viene inviato a un server.', retry:'Riprova', noText:'Nessun testo rilevato in questa foto.', firstRun:'Primo avvio: download dei modelli (~50-150MB). Poi tutto resta salvato ed è veloce.', cameraDenied:"Fotocamera non disponibile o rifiutata — usa il pulsante galleria, oppure consenti l'accesso alla fotocamera nelle impostazioni di Safari.", holdSteady:"Tieni fermo il telefono…", tooBlurry:"Foto troppo sfocata per essere letta correttamente. Riprova tenendo il telefono ben fermo."},
@@ -657,6 +657,38 @@ function handleFile(file){
   reader.readAsDataURL(file);
 }
 
+/* ===== Prétraitement pour l'OCR : gris + contraste (texte pâle) + agrandissement ===== */
+function preprocessForOcr(imgData, scale){
+  const W = imgData.width, H = imgData.height, d = imgData.data;
+  const gray = new Uint8ClampedArray(W * H);
+  const hist = new Uint32Array(256);
+  for(let i = 0, p = 0; i < d.length; i += 4, p++){
+    const g = (0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]) | 0;
+    gray[p] = g; hist[g]++;
+  }
+  // Étirement de contraste sur les percentiles 2% / 98% (robuste au bruit)
+  const total = W * H; let lo = 0, hi = 255, acc = 0;
+  for(let v = 0; v < 256; v++){ acc += hist[v]; if(acc >= total * 0.02){ lo = v; break; } }
+  acc = 0;
+  for(let v = 255; v >= 0; v--){ acc += hist[v]; if(acc >= total * 0.02){ hi = v; break; } }
+  const range = Math.max(8, hi - lo);
+  const src = document.createElement('canvas'); src.width = W; src.height = H;
+  const sctx = src.getContext('2d');
+  const out = sctx.createImageData(W, H);
+  for(let p = 0, i = 0; p < gray.length; p++, i += 4){
+    let v = (gray[p] - lo) * 255 / range; v = v < 0 ? 0 : v > 255 ? 255 : v;
+    out.data[i] = out.data[i+1] = out.data[i+2] = v; out.data[i+3] = 255;
+  }
+  sctx.putImageData(out, 0, 0);
+  if(scale <= 1.01) return src.toDataURL('image/png');
+  const big = document.createElement('canvas');
+  big.width = Math.round(W * scale); big.height = Math.round(H * scale);
+  const bctx = big.getContext('2d');
+  bctx.imageSmoothingEnabled = true; bctx.imageSmoothingQuality = 'high';
+  bctx.drawImage(src, 0, 0, big.width, big.height);
+  return big.toDataURL('image/png');
+}
+
 async function processImage(dataUrl, imgW, imgH){
   btnCameraEl.disabled = true;
   tabResult.disabled = false;
@@ -681,26 +713,41 @@ async function processImage(dataUrl, imgW, imgH){
       lastImageData = _cx.getImageData(0, 0, imgW, imgH);
     }catch(_){ lastImageData = null; }
 
-    setProgress(8, 'reading', '');
-    const ocrResult = await Tesseract.recognize(dataUrl, TESS_CODE[sourceLang] || 'eng', {
-      logger: (m)=>{
-        if(m.status === 'recognizing text'){
-          setProgress(10 + Math.round(m.progress * 40), 'reading', Math.round(m.progress*100) + '%');
-        }
-      }
-    });
+    // Prétraitement pour l'OCR (l'affichage garde la photo d'origine)
+    const ocrScale = Math.min(2, Math.max(1, 1500 / Math.max(imgW, imgH)));
+    let ocrInput = dataUrl, usedScale = 1;
+    if(lastImageData){
+      try{ ocrInput = preprocessForOcr(lastImageData, ocrScale); usedScale = ocrScale; }
+      catch(_){ ocrInput = dataUrl; usedScale = 1; }
+    }
 
-    let blocks = (ocrResult.data.lines && ocrResult.data.lines.length)
-      ? ocrResult.data.lines
-      : (ocrResult.data.paragraphs || []);
-    blocks = blocks.filter(b => b.text && b.text.trim().length > 1 && (b.confidence === undefined || b.confidence > 40));
+    const ocrLang = TESS_CODE[sourceLang] || 'eng';
+    const ocrOpts = { logger: (m)=>{
+      if(m.status === 'recognizing text'){
+        setProgress(10 + Math.round(m.progress * 40), 'reading', Math.round(m.progress*100) + '%');
+      }
+    } };
+    function pickBlocks(res){
+      let bl = (res.data.lines && res.data.lines.length) ? res.data.lines : (res.data.paragraphs || []);
+      return bl.filter(b => b.text && b.text.trim().length > 1 && (b.confidence === undefined || b.confidence > 25));
+    }
+
+    setProgress(8, 'reading', '');
+    let ocrResult = await Tesseract.recognize(ocrInput, ocrLang, ocrOpts);
+    let blocks = pickBlocks(ocrResult);
+
+    // Repli : si le prétraitement ne donne rien, on réessaie sur la photo brute
+    if(!blocks.length && ocrInput !== dataUrl){
+      ocrResult = await Tesseract.recognize(dataUrl, ocrLang, ocrOpts);
+      blocks = pickBlocks(ocrResult);
+      usedScale = 1;
+    }
 
     if(!blocks.length){
       throw new Error(t('noText'));
     }
-
     const overallConfidence = ocrResult.data.confidence;
-    if(overallConfidence !== undefined && overallConfidence < 30){
+    if(overallConfidence !== undefined && overallConfidence < 12){
       throw new Error(t('tooBlurry'));
     }
 
@@ -732,12 +779,12 @@ async function processImage(dataUrl, imgW, imgH){
         original: originalText,
         translated,
         bbox: {
-          x: (b.bbox.x0 / imgW) * 100,
-          y: (b.bbox.y0 / imgH) * 100,
-          w: ((b.bbox.x1 - b.bbox.x0) / imgW) * 100,
-          h: ((b.bbox.y1 - b.bbox.y0) / imgH) * 100
+          x: (b.bbox.x0 / usedScale / imgW) * 100,
+          y: (b.bbox.y0 / usedScale / imgH) * 100,
+          w: ((b.bbox.x1 - b.bbox.x0) / usedScale / imgW) * 100,
+          h: ((b.bbox.y1 - b.bbox.y0) / usedScale / imgH) * 100
         },
-        bboxPx: { x0: b.bbox.x0, y0: b.bbox.y0, x1: b.bbox.x1, y1: b.bbox.y1 }
+        bboxPx: { x0: b.bbox.x0/usedScale, y0: b.bbox.y0/usedScale, x1: b.bbox.x1/usedScale, y1: b.bbox.y1/usedScale }
       });
     }
 
