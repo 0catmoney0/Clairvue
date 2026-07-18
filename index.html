@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="fr" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ClairVue">
+<meta name="theme-color" content="#F4F4F8">
+<title>ClairVue — 100% open source</title>
+<style>
+  :root{
+    --bg: #F4F4F8; --card: #FFFFFF; --ink: #14161C; --ink-2: #64676F; --ink-3: #A2A5AD;
+    --line: #E8E9ED; --accent: #2F5FFF; --accent-soft: rgba(47,95,255,0.09); --danger: #E0392E;
+    --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body{ margin:0; padding:0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+  .app{ max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh; display:flex; flex-direction:column; overflow:hidden; }
+
+  .navbar{ flex: 0 0 auto; padding: calc(10px + var(--safe-top)) 16px 8px 16px;
+    background: rgba(244,244,248,0.9); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 0.5px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
+  .brand-block .nav-title{ font-size: 19px; font-weight: 800; letter-spacing: -0.02em; margin:0; }
+  .brand-block .nav-sub{ font-size: 11px; color: var(--ink-2); font-weight: 500; margin-top: 1px; }
+  .icon-btn{ width: 34px; height: 34px; border-radius: 10px; background: var(--card); border: 0.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .icon-btn svg{ width:16px; height:16px; stroke: var(--ink-2); }
+  .icon-btn:active{ background: #EFEFF3; }
+
+  .tabbar{ flex: 0 0 auto; display:flex; gap: 6px; padding: 8px 16px; background: var(--bg); border-bottom: 0.5px solid var(--line); }
+  .tab{ flex:1; padding: 8px 0; border-radius: 11px; border:none; background: var(--card); color: var(--ink-2);
+    font-size: 12.5px; font-weight: 700; cursor:pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    display:flex; align-items:center; justify-content:center; gap:5px; }
+  .tab svg{ width:14px; height:14px; flex:0 0 auto; }
+  .tab.active{ background: var(--accent); color:#fff; }
+  .tab:disabled{ opacity: 0.4; pointer-events:none; }
+
+  .view{ flex: 1 1 auto; min-height:0; display:none; }
+  .view.active{ display:flex; flex-direction:column; }
+
+  #viewScan.active{ padding: 10px 16px calc(10px + var(--safe-bottom)) 16px; overflow:hidden; }
+  #viewScan .lang-section{ flex: 0 0 auto; margin-bottom: 8px; }
+  #viewScan .camera-card{ flex: 1 1 auto; min-height:0; display:flex; flex-direction:column; margin-bottom:0; }
+  #viewScan .viewfinder{ flex: 1 1 auto; min-height:0; }
+  #viewScan .capture-bar{ flex: 0 0 auto; }
+
+  #viewResult.active{ overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 16px calc(24px + var(--safe-bottom)) 16px; }
+
+  .section-label{ font-size: 11px; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.03em; margin: 0 3px 6px 3px; }
+  .lang-row{ display:flex; gap: 6px; overflow-x: auto; padding: 2px 2px 4px 2px; scrollbar-width: none; }
+  .lang-row::-webkit-scrollbar{ display:none; }
+  .chip{ flex: 0 0 auto; padding: 6px 13px; border-radius: 16px; border: none; background: var(--card); color: var(--ink);
+    font-size: 12.5px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: all 0.15s ease; white-space:nowrap; }
+  .chip.active{ background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(47,95,255,0.35); }
+  .chip.small{ padding: 5px 11px; font-size: 12px; }
+
+  .sheet-backdrop{ position: fixed; inset:0; background: rgba(10,10,14,0.4); z-index: 40; display:none; backdrop-filter: blur(2px); }
+  .sheet-backdrop.show{ display:block; }
+  .sheet{ position: fixed; left:0; right:0; bottom:0; z-index: 41; background: var(--card); border-radius: 22px 22px 0 0;
+    padding: 10px 20px calc(24px + var(--safe-bottom)) 20px; transform: translateY(100%); transition: transform 0.28s cubic-bezier(.32,.72,0,1);
+    max-width: 480px; margin: 0 auto; max-height: 70vh; overflow-y:auto; }
+  .sheet.show{ transform: translateY(0); }
+  .sheet-handle{ width:36px; height:4px; background: var(--line); border-radius:2px; margin: 8px auto 16px auto; }
+  .sheet-title{ font-size: 16px; font-weight: 700; margin: 0 0 14px 0; }
+  .sheet .lang-row{ flex-wrap: wrap; overflow: visible; }
+  .sheet .chip{ margin-bottom: 7px; }
+  .sheet-note{ font-size: 12px; color: var(--ink-3); line-height: 1.5; margin-top: 10px; }
+
+  .camera-card{ background: var(--card); border-radius: 22px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0 8px 24px rgba(20,22,28,0.05); }
+  .viewfinder{ position: relative; width: 100%; background: #ECECF0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .viewfinder .imgwrap{ position:relative; width:100%; height:100%; display:none; }
+  .viewfinder .imgwrap img{ width:100%; height:100%; object-fit: cover; display:block; }
+  .vf-empty{ display:flex; flex-direction:column; align-items:center; gap: 8px; color: var(--ink-3); }
+  .vf-empty svg{ width:42px; height:42px; stroke: var(--ink-3); stroke-width: 1.3; }
+  .vf-empty p{ font-size: 13px; margin:0; color: var(--ink-2); font-weight: 500; }
+
+  .vf-overlay{ position:absolute; inset:0; background: rgba(255,255,255,0.75); backdrop-filter: blur(6px);
+    display:none; align-items:center; justify-content:center; flex-direction:column; gap: 10px; padding: 20px; text-align:center; }
+  .vf-overlay.show{ display:flex; }
+  .spinner{ width: 24px; height:24px; border-radius: 50%; border: 3px solid var(--accent-soft); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .vf-overlay span{ font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; }
+  .vf-overlay .vf-sub{ font-size: 11px; font-weight: 500; color: var(--ink-2); }
+  .progress-bar{ width: 140px; height: 4px; background: var(--accent-soft); border-radius: 4px; overflow:hidden; }
+  .progress-bar-fill{ height:100%; background: var(--accent); border-radius: 4px; width:0%; transition: width 0.2s ease; }
+
+  .capture-bar{ display:flex; align-items:center; justify-content: space-between; padding: 12px 22px; }
+  .side-btn{ width: 38px; height: 38px; border-radius: 11px; background: #F0F0F3; border: none; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .side-btn svg{ width:18px; height:18px; stroke: var(--ink-2); stroke-width:1.6; }
+  .side-btn:active{ background: #E4E4E9; }
+  .shutter{ width: 54px; height: 54px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); padding: 3px; cursor: pointer; display:flex; align-items:center; justify-content:center; }
+  .shutter-inner{ width:100%; height:100%; border-radius:50%; background: var(--accent); }
+  .shutter:active .shutter-inner{ opacity: 0.75; }
+  .shutter:disabled{ opacity:0.4; pointer-events:none; }
+  .spacer38{ width:38px; }
+  input[type=file]{ display:none; }
+
+  .error-box{ flex:0 0 auto; margin: 0 0 10px 0; padding: 10px 14px; background: #FDECEA; border-radius: 12px; color: var(--danger); font-size: 12.5px; line-height: 1.5; display:none; font-weight: 500; }
+  .error-box.show{ display:block; }
+  .info-box{ flex:0 0 auto; margin: 0 0 10px 0; padding: 10px 14px; background: var(--accent-soft); border-radius: 12px; color: var(--accent); font-size: 11.5px; line-height: 1.5; font-weight: 500; }
+
+  .badges{ display:flex; gap:7px; margin-bottom: 12px; flex-wrap: wrap; }
+  .badge{ font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: #ECECF0; color: var(--ink-2); }
+  .badge.accent{ background: var(--accent-soft); color: var(--accent); }
+
+  .photo-card{ background: var(--card); border-radius: 20px; padding: 10px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0 8px 24px rgba(20,22,28,0.05); }
+  .photo-wrap{ position: relative; border-radius: 14px; overflow: hidden; }
+  .photo-wrap img{ width:100%; display:block; }
+  .box-mark{ position:absolute; border-radius: 5px; border-width: 2px; border-style: solid; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.9); cursor:pointer; transition: transform 0.18s ease, box-shadow 0.18s ease; background: rgba(255,255,255,0.06); }
+  .box-mark:active, .box-mark.pulse{ transform: scale(1.04); box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 0 0 5px currentColor; z-index: 5; }
+  .box-num{ position:absolute; top:-9px; left:-9px; width:18px; height:18px; border-radius: 50%; color:#fff; font-size: 10px; font-weight: 800; display:flex; align-items:center; justify-content:center; box-shadow: 0 1px 3px rgba(0,0,0,0.3); pointer-events:none; }
+  .legend-hint{ font-size: 11px; color: var(--ink-3); padding: 9px 4px 2px 4px; line-height: 1.4; }
+
+  .result-card{ background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0 8px 24px rgba(20,22,28,0.05); margin-bottom: 14px; }
+  .result-title{ font-size: 16px; font-weight: 800; margin: 0 0 13px 0; letter-spacing: -0.01em; }
+
+  .seg-row{ display:flex; gap: 10px; padding: 9px 6px; margin: 0 -6px; border-top: 1px solid var(--line); border-radius: 10px; cursor:pointer; transition: background 0.15s ease; }
+  .seg-row:first-of-type{ border-top: none; padding-top: 0; }
+  .seg-row.pulse{ background: #F3F4FA; }
+  .seg-dot{ flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%; color:#fff; font-size: 9px; font-weight: 800; display:flex; align-items:center; justify-content:center; margin-top: 1px; }
+  .seg-text{ font-size: 14.5px; line-height: 1.46; color: var(--ink); }
+  .seg-orig{ font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+  .actions{ display:flex; gap:10px; margin-top: 4px; }
+  .btn{ flex:1; font-size: 13.5px; font-weight: 700; padding: 12px; border-radius: 13px; border: none; cursor:pointer; text-align:center; }
+  .btn:active{ opacity: 0.75; }
+  .btn-primary{ background: var(--accent); color: #fff; }
+  .btn-secondary{ background: var(--card); color: var(--ink); border: 0.5px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+
+  .empty-result{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding: 40px 20px; color: var(--ink-3); text-align:center; }
+  .empty-result svg{ width:40px; height:40px; stroke: var(--ink-3); stroke-width:1.3; }
+  .empty-result p{ margin:0; font-size:13px; font-weight:500; }
+
+  .toast{ position: fixed; bottom: calc(24px + var(--safe-bottom)); left:50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff;
+    opacity:0; transition: all 0.25s ease; pointer-events:none; z-index: 50; max-width: 85%; text-align:center; }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+  [dir="rtl"] .seg-row{ direction: rtl; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="navbar">
+    <div class="brand-block">
+      <p class="nav-title">ClairVue</p>
+      <p class="nav-sub" data-i18n="tagline">100% open source · sans API</p>
+    </div>
+    <div class="icon-btn" id="btnSettings" aria-label="Réglages">
+      <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <button class="tab active" id="tabScan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+      <span data-i18n="tabScan">Scanner</span>
+    </button>
+    <button class="tab" id="tabResult" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"></path></svg>
+      <span data-i18n="tabResult">Résultat</span>
+    </button>
+  </div>
+
+  <!-- ---- SCAN VIEW ---- -->
+  <div class="view active" id="viewScan">
+    <div class="lang-section">
+      <div class="section-label" data-i18n="sourceLangLabel">Langue du texte à lire</div>
+      <div class="lang-row" id="srcLangRow"></div>
+    </div>
+    <div class="lang-section">
+      <div class="section-label" data-i18n="targetLangLabel">Traduire vers</div>
+      <div class="lang-row" id="langRow"></div>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="camera-card">
+      <div class="viewfinder" id="viewfinder">
+        <div class="vf-empty" id="vfEmpty">
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <p data-i18n="empty">Aucune photo pour le moment</p>
+        </div>
+        <div class="imgwrap" id="imgwrap"><img id="preview"></div>
+        <div class="vf-overlay" id="vfOverlay">
+          <div class="spinner"></div>
+          <span id="vfStatus" data-i18n="reading">Lecture du texte…</span>
+          <div class="progress-bar"><div class="progress-bar-fill" id="progressFill"></div></div>
+          <span class="vf-sub" id="vfSub"></span>
+        </div>
+      </div>
+      <div class="capture-bar">
+        <button class="side-btn" id="btnGallery" aria-label="Galerie">
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <circle cx="8.5" cy="9.5" r="1.5"></circle>
+            <path d="M21 15l-5-5L5 21"></path>
+          </svg>
+        </button>
+        <button class="shutter" id="btnCamera" aria-label="Prendre une photo"><div class="shutter-inner"></div></button>
+        <div class="spacer38"></div>
+      </div>
+    </div>
+
+    <input type="file" id="cameraInput" accept="image/*" capture="environment">
+    <input type="file" id="galleryInput" accept="image/*">
+  </div>
+
+  <!-- ---- RESULT VIEW ---- -->
+  <div class="view" id="viewResult">
+    <div class="empty-result" id="emptyResult">
+      <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"></path></svg>
+      <p data-i18n="noResult">Prends une photo depuis l'onglet Scanner pour voir la traduction ici.</p>
+    </div>
+
+    <div class="result" id="result" style="display:none;">
+      <div class="badges" id="resultMeta"></div>
+      <div class="photo-card" id="photoCard" style="display:none;">
+        <div class="photo-wrap" id="photoWrap"><img id="resultImg"></div>
+        <div class="legend-hint" id="legendHint" data-i18n="legend">Cadres détectés automatiquement sur la photo (position réelle, pas une estimation).</div>
+      </div>
+      <div class="result-card">
+        <h2 class="result-title" id="resultTitle" data-i18n="blocksTitle">Texte détecté et traduit</h2>
+        <div id="segmentsBody"></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="btnCopy" data-i18n="copy">Copier le texte</button>
+        <button class="btn btn-primary" id="btnNew" data-i18n="newPhoto">Nouvelle photo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title" data-i18n="uiLangLabel">Langue de l'application</div>
+  <div class="lang-row" id="uiLangRow"></div>
+  <div class="sheet-note" data-i18n="aboutNote">ClairVue lit et traduit tes photos entièrement dans ton téléphone, avec des modèles open source (Tesseract.js pour la lecture, Helsinki-NLP/OPUS-MT pour la traduction). Aucune donnée n'est envoyée à un serveur.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+window.addEventListener('error', function(e){
+  try{
+    const box = document.getElementById('errorBox');
+    if(box){ box.textContent = '⚠ ' + e.message; box.classList.add('show'); }
+  }catch(_){}
+});
+
+// ---- Bibliothèques open source chargées depuis des CDN publics (aucune clé, aucun compte) ----
+let Tesseract = null;
+let pipeline = null;
+let libsReady = false;
+let libsError = null;
+
+async function loadLibs(){
+  if(libsReady) return true;
+  if(libsError) throw libsError;
+  try{
+    await new Promise((resolve, reject)=>{
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js';
+      s.onload = resolve;
+      s.onerror = ()=> reject(new Error("Impossible de charger Tesseract.js (vérifie ta connexion internet)."));
+      document.head.appendChild(s);
+    });
+    Tesseract = window.Tesseract;
+    const mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');
+    pipeline = mod.pipeline;
+    libsReady = true;
+    return true;
+  }catch(e){
+    libsError = e;
+    throw e;
+  }
+}
+
+window.addEventListener('DOMContentLoaded', function(){
+
+const LANG_CODES = ['fr','en','es','de','it','pt','nl','ru','ar','zh','ja','ko'];
+const TESS_CODE = { fr:'fra', en:'eng', es:'spa', de:'deu', it:'ita', pt:'por', nl:'nld', ru:'rus', ar:'ara', zh:'chi_sim', ja:'jpn', ko:'kor' };
+const UI_LANGUAGES = ['fr','en','es','de','it','pt','ar','zh','ja','ru'];
+
+const LANG_NAMES = {
+  fr: {fr:'Français', en:'Anglais', es:'Espagnol', de:'Allemand', it:'Italien', pt:'Portugais', nl:'Néerlandais', ru:'Russe', ar:'Arabe', zh:'Chinois', ja:'Japonais', ko:'Coréen'},
+  en: {fr:'French', en:'English', es:'Spanish', de:'German', it:'Italian', pt:'Portuguese', nl:'Dutch', ru:'Russian', ar:'Arabic', zh:'Chinese', ja:'Japanese', ko:'Korean'},
+  es: {fr:'Francés', en:'Inglés', es:'Español', de:'Alemán', it:'Italiano', pt:'Portugués', nl:'Neerlandés', ru:'Ruso', ar:'Árabe', zh:'Chino', ja:'Japonés', ko:'Coreano'},
+  de: {fr:'Französisch', en:'Englisch', es:'Spanisch', de:'Deutsch', it:'Italienisch', pt:'Portugiesisch', nl:'Niederländisch', ru:'Russisch', ar:'Arabisch', zh:'Chinesisch', ja:'Japanisch', ko:'Koreanisch'},
+  it: {fr:'Francese', en:'Inglese', es:'Spagnolo', de:'Tedesco', it:'Italiano', pt:'Portoghese', nl:'Olandese', ru:'Russo', ar:'Arabo', zh:'Cinese', ja:'Giapponese', ko:'Coreano'},
+  pt: {fr:'Francês', en:'Inglês', es:'Espanhol', de:'Alemão', it:'Italiano', pt:'Português', nl:'Holandês', ru:'Russo', ar:'Árabe', zh:'Chinês', ja:'Japonês', ko:'Coreano'},
+  ar: {fr:'الفرنسية', en:'الإنجليزية', es:'الإسبانية', de:'الألمانية', it:'الإيطالية', pt:'البرتغالية', nl:'الهولندية', ru:'الروسية', ar:'العربية', zh:'الصينية', ja:'اليابانية', ko:'الكورية'},
+  zh: {fr:'法语', en:'英语', es:'西班牙语', de:'德语', it:'意大利语', pt:'葡萄牙语', nl:'荷兰语', ru:'俄语', ar:'阿拉伯语', zh:'中文', ja:'日语', ko:'韩语'},
+  ja: {fr:'フランス語', en:'英語', es:'スペイン語', de:'ドイツ語', it:'イタリア語', pt:'ポルトガル語', nl:'オランダ語', ru:'ロシア語', ar:'アラビア語', zh:'中国語', ja:'日本語', ko:'韓国語'},
+  ru: {fr:'Французский', en:'Английский', es:'Испанский', de:'Немецкий', it:'Итальянский', pt:'Португальский', nl:'Голландский', ru:'Русский', ar:'Арабский', zh:'Китайский', ja:'Японский', ko:'Корейский'},
+};
+function langName(code){ return (LANG_NAMES[uiLang] && LANG_NAMES[uiLang][code]) || LANG_NAMES.en[code] || code; }
+
+const STRINGS = {
+  fr: {tagline:'100% open source · sans API', tabScan:'Scanner', tabResult:'Résultat', uiLangLabel:"Langue de l'application", sourceLangLabel:'Langue du texte à lire', targetLangLabel:'Traduire vers', empty:'Aucune photo pour le moment', reading:'Lecture du texte…', translating:'Traduction…', loadingModel:'Téléchargement du modèle…', source:'Source', translatedTo:'Traduit en', copy:'Copier le texte', newPhoto:'Nouvelle photo', copied:'Texte copié ✓', legend:'Cadres détectés automatiquement sur la photo (position réelle, pas une estimation).', noResult:"Prends une photo depuis l'onglet Scanner pour voir la traduction ici.", blocksTitle:'Texte détecté et traduit', aboutNote:"ClairVue lit et traduit tes photos entièrement dans ton téléphone, avec des modèles open source (Tesseract.js pour la lecture, Helsinki-NLP/OPUS-MT pour la traduction). Aucune donnée n'est envoyée à un serveur.", retry:'Réessayer', noText:"Aucun texte détecté sur cette photo. Essaie une photo plus nette ou vérifie la langue sélectionnée.", firstRun:"Premier lancement : téléchargement des modèles open source (~50 à 150 Mo selon les langues). Ensuite, tout reste en mémoire sur ton téléphone et c'est rapide."},
+  en: {tagline:'100% open source · no API', tabScan:'Scan', tabResult:'Result', uiLangLabel:'App language', sourceLangLabel:'Text language', targetLangLabel:'Translate to', empty:'No photo yet', reading:'Reading text…', translating:'Translating…', loadingModel:'Downloading model…', source:'Source', translatedTo:'Translated to', copy:'Copy text', newPhoto:'New photo', copied:'Text copied ✓', legend:'Boxes detected automatically on the photo (real position, not an estimate).', noResult:'Take a photo from the Scan tab to see the translation here.', blocksTitle:'Detected & translated text', aboutNote:"ClairVue reads and translates your photos entirely on your phone, using open-source models (Tesseract.js for reading, Helsinki-NLP/OPUS-MT for translation). No data is sent to any server.", retry:'Retry', noText:'No text detected in this photo. Try a clearer photo or check the selected language.', firstRun:'First run: downloading open-source models (~50-150MB depending on languages). After that, everything stays cached on your phone and is fast.'},
+  es: {tagline:'100% código abierto · sin API', tabScan:'Escanear', tabResult:'Resultado', uiLangLabel:'Idioma de la app', sourceLangLabel:'Idioma del texto', targetLangLabel:'Traducir a', empty:'Sin foto por ahora', reading:'Leyendo texto…', translating:'Traduciendo…', loadingModel:'Descargando modelo…', source:'Fuente', translatedTo:'Traducido a', copy:'Copiar texto', newPhoto:'Nueva foto', copied:'Texto copiado ✓', legend:'Recuadros detectados automáticamente en la foto (posición real, no estimada).', noResult:'Toma una foto desde Escanear para ver la traducción aquí.', blocksTitle:'Texto detectado y traducido', aboutNote:'ClairVue lee y traduce tus fotos enteramente en tu teléfono, con modelos de código abierto. No se envían datos a ningún servidor.', retry:'Reintentar', noText:'No se detectó texto en esta foto.', firstRun:'Primer uso: descargando modelos (~50-150MB). Luego todo queda guardado y es rápido.'},
+  de: {tagline:'100% Open Source · keine API', tabScan:'Scannen', tabResult:'Ergebnis', uiLangLabel:'App-Sprache', sourceLangLabel:'Sprache des Textes', targetLangLabel:'Übersetzen nach', empty:'Noch kein Foto', reading:'Text wird gelesen…', translating:'Übersetzung…', loadingModel:'Modell wird geladen…', source:'Quelle', translatedTo:'Übersetzt nach', copy:'Text kopieren', newPhoto:'Neues Foto', copied:'Text kopiert ✓', legend:'Automatisch erkannte Kästen auf dem Foto (echte Position, keine Schätzung).', noResult:'Mach ein Foto im Tab Scannen, um die Übersetzung hier zu sehen.', blocksTitle:'Erkannter und übersetzter Text', aboutNote:'ClairVue liest und übersetzt deine Fotos komplett auf deinem Telefon mit Open-Source-Modellen. Keine Daten werden an einen Server gesendet.', retry:'Erneut versuchen', noText:'Kein Text auf diesem Foto erkannt.', firstRun:'Erster Start: Modelle werden geladen (~50-150MB). Danach bleibt alles gespeichert und ist schnell.'},
+  it: {tagline:'100% open source · senza API', tabScan:'Scansiona', tabResult:'Risultato', uiLangLabel:"Lingua dell'app", sourceLangLabel:'Lingua del testo', targetLangLabel:'Traduci in', empty:'Nessuna foto per ora', reading:'Lettura del testo…', translating:'Traduzione…', loadingModel:'Download del modello…', source:'Fonte', translatedTo:'Tradotto in', copy:'Copia testo', newPhoto:'Nuova foto', copied:'Testo copiato ✓', legend:'Riquadri rilevati automaticamente sulla foto (posizione reale, non stimata).', noResult:'Scatta una foto da Scansiona per vedere qui la traduzione.', blocksTitle:'Testo rilevato e tradotto', aboutNote:'ClairVue legge e traduce le tue foto interamente sul telefono, con modelli open source. Nessun dato viene inviato a un server.', retry:'Riprova', noText:'Nessun testo rilevato in questa foto.', firstRun:'Primo avvio: download dei modelli (~50-150MB). Poi tutto resta salvato ed è veloce.'},
+  pt: {tagline:'100% open source · sem API', tabScan:'Digitalizar', tabResult:'Resultado', uiLangLabel:'Idioma do app', sourceLangLabel:'Idioma do texto', targetLangLabel:'Traduzir para', empty:'Nenhuma foto ainda', reading:'Lendo texto…', translating:'Traduzindo…', loadingModel:'Baixando modelo…', source:'Fonte', translatedTo:'Traduzido para', copy:'Copiar texto', newPhoto:'Nova foto', copied:'Texto copiado ✓', legend:'Quadros detectados automaticamente na foto (posição real, não estimada).', noResult:'Tire uma foto em Digitalizar para ver a tradução aqui.', blocksTitle:'Texto detectado e traduzido', aboutNote:'ClairVue lê e traduz suas fotos inteiramente no telefone, com modelos open source. Nenhum dado é enviado a um servidor.', retry:'Tentar novamente', noText:'Nenhum texto detectado nesta foto.', firstRun:'Primeira vez: baixando modelos (~50-150MB). Depois tudo fica salvo e é rápido.'},
+  ar: {tagline:'مفتوح المصدر بالكامل · بدون API', tabScan:'مسح', tabResult:'النتيجة', uiLangLabel:'لغة التطبيق', sourceLangLabel:'لغة النص', targetLangLabel:'ترجم إلى', empty:'لا توجد صورة بعد', reading:'جارٍ قراءة النص…', translating:'جارٍ الترجمة…', loadingModel:'جارٍ تحميل النموذج…', source:'المصدر', translatedTo:'مترجم إلى', copy:'نسخ النص', newPhoto:'صورة جديدة', copied:'تم نسخ النص ✓', legend:'إطارات مكتشفة تلقائيًا على الصورة (موقع حقيقي، وليس تقديرًا).', noResult:'التقط صورة من تبويب المسح لرؤية الترجمة هنا.', blocksTitle:'النص المكتشف والمترجم', aboutNote:'يقرأ ClairVue ويترجم صورك بالكامل على هاتفك باستخدام نماذج مفتوحة المصدر. لا يتم إرسال أي بيانات إلى خادم.', retry:'إعادة المحاولة', noText:'لم يتم اكتشاف نص في هذه الصورة.', firstRun:'أول تشغيل: تحميل النماذج (~50-150 ميغابايت). بعد ذلك يبقى كل شيء محفوظًا وسريعًا.'},
+  zh: {tagline:'100% 开源 · 无需API', tabScan:'扫描', tabResult:'结果', uiLangLabel:'应用语言', sourceLangLabel:'文本语言', targetLangLabel:'翻译成', empty:'暂无照片', reading:'正在读取文字…', translating:'正在翻译…', loadingModel:'正在下载模型…', source:'原文语言', translatedTo:'已翻译成', copy:'复制文本', newPhoto:'重新拍照', copied:'已复制 ✓', legend:'照片上自动检测到的方框（真实位置，非估算）。', noResult:'请在"扫描"标签页拍照，翻译结果会显示在这里。', blocksTitle:'检测并翻译的文字', aboutNote:'ClairVue 完全在你的手机上读取和翻译照片，使用开源模型。不会向任何服务器发送数据。', retry:'重试', noText:'未在此照片中检测到文字。', firstRun:'首次运行：正在下载模型（约50-150MB）。之后一切都会保存并变得很快。'},
+  ja: {tagline:'完全オープンソース・API不使用', tabScan:'スキャン', tabResult:'結果', uiLangLabel:'アプリの言語', sourceLangLabel:'テキストの言語', targetLangLabel:'翻訳先', empty:'まだ写真がありません', reading:'テキストを読み取り中…', translating:'翻訳中…', loadingModel:'モデルをダウンロード中…', source:'元の言語', translatedTo:'翻訳先', copy:'テキストをコピー', newPhoto:'新しい写真', copied:'コピーしました ✓', legend:'写真上で自動検出された枠（実際の位置、推定ではありません）。', noResult:'スキャンタブで写真を撮ると、ここに翻訳が表示されます。', blocksTitle:'検出・翻訳されたテキスト', aboutNote:'ClairVueはオープンソースモデルを使い、写真の読み取りと翻訳をすべて端末内で行います。サーバーにデータは送信されません。', retry:'再試行', noText:'この写真からテキストが検出されませんでした。', firstRun:'初回起動：モデルをダウンロード中（約50〜150MB）。その後は保存され高速になります。'},
+  ru: {tagline:'100% открытый код · без API', tabScan:'Скан', tabResult:'Результат', uiLangLabel:'Язык приложения', sourceLangLabel:'Язык текста', targetLangLabel:'Перевести на', empty:'Пока нет фото', reading:'Чтение текста…', translating:'Перевод…', loadingModel:'Загрузка модели…', source:'Источник', translatedTo:'Переведено на', copy:'Скопировать текст', newPhoto:'Новое фото', copied:'Текст скопирован ✓', legend:'Рамки, обнаруженные автоматически на фото (реальное положение, не оценка).', noResult:'Сделайте фото на вкладке «Скан», чтобы увидеть перевод здесь.', blocksTitle:'Обнаруженный и переведённый текст', aboutNote:'ClairVue читает и переводит фото полностью на твоём телефоне, используя модели с открытым кодом. Данные никуда не отправляются.', retry:'Повторить', noText:'Текст на этом фото не обнаружен.', firstRun:'Первый запуск: загрузка моделей (~50-150 МБ). Затем всё сохраняется и работает быстро.'},
+};
+
+const PALETTE = ['#2F5FFF','#FF6B4A','#0EA5A5','#B5642B','#8B5CF6','#E0447A','#3D9A3D','#C99A1F'];
+
+let uiLang = 'fr';
+let sourceLang = 'ja';
+let selectedLang = 'fr';
+let hasResult = false;
+const mtPipelines = {};
+
+function t(key){ return (STRINGS[uiLang] && STRINGS[uiLang][key]) || STRINGS.en[key] || key; }
+
+function applyStrings(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.getAttribute('data-i18n')); });
+  document.getElementById('htmlRoot').dir = (uiLang === 'ar') ? 'rtl' : 'ltr';
+  document.getElementById('htmlRoot').lang = uiLang;
+  renderSrcChips(); renderTargetChips(); renderUiChips();
+}
+
+const viewScan = document.getElementById('viewScan');
+const viewResult = document.getElementById('viewResult');
+const tabScan = document.getElementById('tabScan');
+const tabResult = document.getElementById('tabResult');
+function showView(name){
+  viewScan.classList.toggle('active', name === 'scan');
+  viewResult.classList.toggle('active', name === 'result');
+  tabScan.classList.toggle('active', name === 'scan');
+  tabResult.classList.toggle('active', name === 'result');
+}
+tabScan.onclick = ()=> showView('scan');
+tabResult.onclick = ()=>{ if(hasResult) showView('result'); };
+
+const srcLangRow = document.getElementById('srcLangRow');
+function renderSrcChips(){
+  srcLangRow.innerHTML = '';
+  LANG_CODES.forEach(code=>{
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (code === sourceLang ? ' active' : '');
+    chip.textContent = langName(code);
+    chip.onclick = ()=>{ sourceLang = code; srcLangRow.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); chip.classList.add('active'); };
+    srcLangRow.appendChild(chip);
+  });
+}
+
+const langRow = document.getElementById('langRow');
+function renderTargetChips(){
+  langRow.innerHTML = '';
+  LANG_CODES.forEach(code=>{
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (code === selectedLang ? ' active' : '');
+    chip.textContent = langName(code);
+    chip.onclick = ()=>{ selectedLang = code; langRow.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); chip.classList.add('active'); };
+    langRow.appendChild(chip);
+  });
+}
+
+const uiLangRow = document.getElementById('uiLangRow');
+function renderUiChips(){
+  uiLangRow.innerHTML = '';
+  UI_LANGUAGES.forEach(code=>{
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (code === uiLang ? ' active' : '');
+    chip.textContent = langName(code);
+    chip.onclick = ()=>{ uiLang = code; applyStrings(); closeSheet(); };
+    uiLangRow.appendChild(chip);
+  });
+}
+
+const sheet = document.getElementById('sheet');
+const sheetBackdrop = document.getElementById('sheetBackdrop');
+function openSheet(){ sheetBackdrop.classList.add('show'); sheet.classList.add('show'); }
+function closeSheet(){ sheetBackdrop.classList.remove('show'); sheet.classList.remove('show'); }
+document.getElementById('btnSettings').onclick = openSheet;
+sheetBackdrop.onclick = closeSheet;
+
+const cameraInput = document.getElementById('cameraInput');
+const galleryInput = document.getElementById('galleryInput');
+const preview = document.getElementById('preview');
+const imgwrap = document.getElementById('imgwrap');
+const vfEmpty = document.getElementById('vfEmpty');
+const vfOverlay = document.getElementById('vfOverlay');
+const vfStatus = document.getElementById('vfStatus');
+const vfSub = document.getElementById('vfSub');
+const progressFill = document.getElementById('progressFill');
+const errorBox = document.getElementById('errorBox');
+const emptyResult = document.getElementById('emptyResult');
+const result = document.getElementById('result');
+const resultMeta = document.getElementById('resultMeta');
+const segmentsBody = document.getElementById('segmentsBody');
+const photoCard = document.getElementById('photoCard');
+const photoWrap = document.getElementById('photoWrap');
+const resultImg = document.getElementById('resultImg');
+const toast = document.getElementById('toast');
+const btnCameraEl = document.getElementById('btnCamera');
+
+document.getElementById('btnCamera').onclick = ()=> cameraInput.click();
+document.getElementById('btnGallery').onclick = ()=> galleryInput.click();
+document.getElementById('btnNew').onclick = ()=>{
+  imgwrap.style.display = 'none';
+  vfEmpty.style.display = 'flex';
+  errorBox.classList.remove('show');
+  hasResult = false;
+  tabResult.disabled = true;
+  result.style.display = 'none';
+  emptyResult.style.display = 'flex';
+  showView('scan');
+};
+
+cameraInput.onchange = (e)=> handleFile(e.target.files[0]);
+galleryInput.onchange = (e)=> handleFile(e.target.files[0]);
+
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(()=> toast.classList.remove('show'), 2500);
+}
+
+function setProgress(pct, statusKey, sub){
+  progressFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  if(statusKey) vfStatus.textContent = t(statusKey);
+  vfSub.textContent = sub || '';
+}
+
+function handleFile(file){
+  if(!file) return;
+  errorBox.classList.remove('show');
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const rawDataUrl = reader.result;
+    const img = new Image();
+    img.onload = ()=>{
+      const maxDim = 1600;
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if(w > maxDim || h > maxDim){
+        if(w > h){ h = Math.round(h * maxDim / w); w = maxDim; }
+        else{ w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+      preview.src = dataUrl;
+      imgwrap.style.display = 'block';
+      vfEmpty.style.display = 'none';
+      processImage(dataUrl, w, h);
+    };
+    img.onerror = ()=>{
+      errorBox.textContent = "⚠ Impossible de lire cette image.";
+      errorBox.classList.add('show');
+    };
+    img.src = rawDataUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function processImage(dataUrl, imgW, imgH){
+  vfOverlay.classList.add('show');
+  btnCameraEl.disabled = true;
+  tabResult.disabled = false;
+  showView('result');
+  emptyResult.style.display = 'none';
+  result.style.display = 'none';
+  setProgress(2, 'loadingModel', t('firstRun'));
+
+  try{
+    await loadLibs();
+
+    setProgress(8, 'reading', '');
+    const ocrResult = await Tesseract.recognize(dataUrl, TESS_CODE[sourceLang] || 'eng', {
+      logger: (m)=>{
+        if(m.status === 'recognizing text'){
+          setProgress(10 + Math.round(m.progress * 40), 'reading', Math.round(m.progress*100) + '%');
+        }
+      }
+    });
+
+    let blocks = (ocrResult.data.paragraphs && ocrResult.data.paragraphs.length)
+      ? ocrResult.data.paragraphs
+      : (ocrResult.data.lines || []);
+    blocks = blocks.filter(b => b.text && b.text.trim().length > 0);
+
+    if(!blocks.length){
+      throw new Error(t('noText'));
+    }
+
+    const segments = [];
+    for(let i = 0; i < blocks.length; i++){
+      const b = blocks[i];
+      const pct = 50 + Math.round((i / blocks.length) * 48);
+      setProgress(pct, 'translating', (i+1) + '/' + blocks.length);
+      let translated = b.text.trim();
+      if(sourceLang !== selectedLang){
+        try{
+          translated = await translateText(b.text.trim(), sourceLang, selectedLang);
+        }catch(e){
+          translated = b.text.trim() + '  ⚠';
+        }
+      }
+      segments.push({
+        original: b.text.trim(),
+        translated,
+        bbox: {
+          x: (b.bbox.x0 / imgW) * 100,
+          y: (b.bbox.y0 / imgH) * 100,
+          w: ((b.bbox.x1 - b.bbox.x0) / imgW) * 100,
+          h: ((b.bbox.y1 - b.bbox.y0) / imgH) * 100
+        }
+      });
+    }
+
+    setProgress(100, 'translating', '');
+    displayResult(segments, dataUrl);
+    hasResult = true;
+
+  }catch(err){
+    showView('scan');
+    errorBox.innerHTML = '';
+    const msg = document.createElement('div');
+    msg.textContent = "⚠ " + (err.message || "Une erreur est survenue.");
+    errorBox.appendChild(msg);
+    errorBox.classList.add('show');
+  }finally{
+    vfOverlay.classList.remove('show');
+    btnCameraEl.disabled = false;
+  }
+}
+
+async function getMtPipeline(src, tgt){
+  const key = src + '-' + tgt;
+  if(mtPipelines[key]) return mtPipelines[key];
+  const modelId = 'Xenova/opus-mt-' + src + '-' + tgt;
+  const pipe = await pipeline('translation', modelId, {
+    progress_callback: (p)=>{
+      if(p.status === 'progress'){
+        setProgress(50 + Math.round((p.progress||0) * 0.3), 'loadingModel', Math.round(p.progress||0) + '%');
+      }
+    }
+  });
+  mtPipelines[key] = pipe;
+  return pipe;
+}
+
+async function translateText(text, src, tgt){
+  if(src === tgt) return text;
+  if(src === 'en'){
+    const pipe = await getMtPipeline('en', tgt);
+    const out = await pipe(text);
+    return out[0].translation_text;
+  }
+  if(tgt === 'en'){
+    const pipe = await getMtPipeline(src, 'en');
+    const out = await pipe(text);
+    return out[0].translation_text;
+  }
+  const pipe1 = await getMtPipeline(src, 'en');
+  const mid = await pipe1(text);
+  const pipe2 = await getMtPipeline('en', tgt);
+  const out = await pipe2(mid[0].translation_text);
+  return out[0].translation_text;
+}
+
+function focusSegment(index, scrollToPhoto){
+  document.querySelectorAll('.box-mark.pulse').forEach(n=>n.classList.remove('pulse'));
+  document.querySelectorAll('.seg-row.pulse').forEach(n=>n.classList.remove('pulse'));
+  const mark = document.getElementById('mark-' + index);
+  const row = document.getElementById('seg-' + index);
+  if(mark) mark.classList.add('pulse');
+  if(row) row.classList.add('pulse');
+  if(scrollToPhoto && photoCard.style.display !== 'none'){
+    photoCard.scrollIntoView({behavior:'smooth', block:'center'});
+  }else if(row){
+    row.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+  setTimeout(()=>{ if(mark) mark.classList.remove('pulse'); if(row) row.classList.remove('pulse'); }, 1600);
+}
+
+function displayResult(segments, dataUrl){
+  resultMeta.innerHTML = '';
+  const b1 = document.createElement('span');
+  b1.className = 'badge'; b1.textContent = t('source') + ' : ' + langName(sourceLang);
+  resultMeta.appendChild(b1);
+  const b2 = document.createElement('span');
+  b2.className = 'badge accent'; b2.textContent = t('translatedTo') + ' ' + langName(selectedLang);
+  resultMeta.appendChild(b2);
+
+  resultImg.src = dataUrl;
+  photoCard.style.display = 'block';
+  photoWrap.querySelectorAll('.box-mark').forEach(n=>n.remove());
+  segments.forEach((s, i)=>{
+    const color = PALETTE[i % PALETTE.length];
+    const mark = document.createElement('div');
+    mark.className = 'box-mark';
+    mark.id = 'mark-' + i;
+    mark.style.left = s.bbox.x + '%'; mark.style.top = s.bbox.y + '%';
+    mark.style.width = s.bbox.w + '%'; mark.style.height = s.bbox.h + '%';
+    mark.style.borderColor = color; mark.style.color = color;
+    const num = document.createElement('div');
+    num.className = 'box-num'; num.style.background = color; num.textContent = (i+1);
+    mark.appendChild(num);
+    mark.onclick = ()=> focusSegment(i);
+    photoWrap.appendChild(mark);
+  });
+
+  segmentsBody.innerHTML = '';
+  segments.forEach((s, i)=>{
+    const color = PALETTE[i % PALETTE.length];
+    const row = document.createElement('div');
+    row.className = 'seg-row';
+    row.id = 'seg-' + i;
+    const dot = document.createElement('div');
+    dot.className = 'seg-dot'; dot.style.background = color; dot.textContent = i + 1;
+    const textWrap = document.createElement('div');
+    const txt = document.createElement('div');
+    txt.className = 'seg-text'; txt.textContent = s.translated;
+    textWrap.appendChild(txt);
+    const orig = document.createElement('div');
+    orig.className = 'seg-orig'; orig.textContent = s.original;
+    textWrap.appendChild(orig);
+    row.appendChild(dot); row.appendChild(textWrap);
+    row.onclick = ()=> focusSegment(i, true);
+    segmentsBody.appendChild(row);
+  });
+
+  result.style.display = 'block';
+}
+
+document.getElementById('btnCopy').onclick = ()=>{
+  const parts = [];
+  segmentsBody.querySelectorAll('.seg-text').forEach(el => parts.push(el.textContent));
+  navigator.clipboard.writeText(parts.join('\n')).then(()=> showToast(t('copied')));
+};
+
+applyStrings();
+
+});
+</script>
+
+</body>
+</html>
