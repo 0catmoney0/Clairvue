@@ -292,10 +292,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
             <span data-i18n="viewOrig">Original</span>
           </button>
-          <button class="vt" data-mode="boxes" id="vtBoxes">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="5" rx="1"/><rect x="13" y="4" width="8" height="5" rx="1"/><rect x="3" y="12" width="18" height="4" rx="1"/></svg>
-            <span data-i18n="viewBoxes">Zones</span>
-          </button>
         </div>
         <div class="photo-wrap" id="photoWrap"><img id="resultImg"><canvas id="transCanvas"></canvas></div>
         <div class="legend-hint" id="legendHint" data-i18n="legend">Traduction redessinée directement dans l'image, à la place du texte d'origine.</div>
@@ -361,7 +357,7 @@ async function loadLibs(){
 window.addEventListener('DOMContentLoaded', function(){
 
 const LANG_CODES = ['fr','en','es','de','it','pt','nl','ru','ar','zh','ja','ko'];
-const TESS_CODE = { fr:'fra', en:'eng', es:'spa', de:'deu', it:'ita', pt:'por', nl:'nld', ru:'rus', ar:'ara', zh:'chi_sim', ja:'jpn', ko:'kor' };
+const TESS_CODE = { fr:'fra', en:'eng', es:'spa', de:'deu', it:'ita', pt:'por', nl:'nld', ru:'rus', ar:'ara', zh:'chi_sim+chi_sim_vert', ja:'jpn+jpn_vert', ko:'kor' };
 const UI_LANGUAGES = ['fr','en','es','de','it','pt','ar','zh','ja','ru'];
 
 const LANG_NAMES = {
@@ -805,9 +801,12 @@ async function processImage(dataUrl, imgW, imgH){
       if(sourceLang !== selectedLang){
         try{
           const candidate = await translateText(originalText, sourceLang, selectedLang);
-          translated = isDegenerate(candidate) ? (originalText + '  ⚠') : candidate;
+          // On écarte une traduction visiblement dégénérée ou qui ne contient
+          // même pas de vrais mots de la langue cible (bruit d'OCR traduit).
+          if(isDegenerate(candidate) || !passesScript(candidate, selectedLang)) continue;
+          translated = candidate;
         }catch(e){
-          translated = originalText + '  ⚠';
+          continue;
         }
       }
       segments.push({
@@ -822,6 +821,8 @@ async function processImage(dataUrl, imgW, imgH){
         bboxPx: { x0: b.bbox.x0/usedScale, y0: b.bbox.y0/usedScale, x1: b.bbox.x1/usedScale, y1: b.bbox.y1/usedScale }
       });
     }
+
+    if(!segments.length){ throw new Error(t('noText')); }
 
     setProgress(100, 'translating', '');
     loadingResult.style.display = 'none';
@@ -993,9 +994,8 @@ function compositeTranslation(){
 function setPhotoMode(mode){
   const wrap = document.getElementById('photoWrap');
   if(!wrap) return;
-  wrap.classList.remove('mode-orig', 'mode-boxes', 'show-boxes');
+  wrap.classList.remove('mode-orig');
   if(mode === 'orig') wrap.classList.add('mode-orig');
-  else if(mode === 'boxes') wrap.classList.add('mode-boxes', 'show-boxes');
   document.querySelectorAll('.vt').forEach(btn=> btn.classList.toggle('active', btn.dataset.mode === mode));
 }
 
@@ -1019,21 +1019,6 @@ function displayResult(segments, dataUrl){
 
   resultImg.src = dataUrl;
   photoCard.style.display = 'block';
-  photoWrap.querySelectorAll('.box-mark').forEach(n=>n.remove());
-  segments.forEach((s, i)=>{
-    const color = PALETTE[i % PALETTE.length];
-    const mark = document.createElement('div');
-    mark.className = 'box-mark';
-    mark.id = 'mark-' + i;
-    mark.style.left = s.bbox.x + '%'; mark.style.top = s.bbox.y + '%';
-    mark.style.width = s.bbox.w + '%'; mark.style.height = s.bbox.h + '%';
-    mark.style.borderColor = color; mark.style.color = color;
-    const num = document.createElement('div');
-    num.className = 'box-num'; num.style.background = color; num.textContent = (i+1);
-    mark.appendChild(num);
-    mark.onclick = ()=> focusSegment(i);
-    photoWrap.appendChild(mark);
-  });
 
   segmentsBody.innerHTML = '';
   segments.forEach((s, i)=>{
@@ -1058,7 +1043,7 @@ function displayResult(segments, dataUrl){
   currentSegments = segments;
   wirePhotoToggle();
   compositeTranslation();
-  setPhotoMode(lastImageData ? 'trans' : 'boxes');
+  setPhotoMode(lastImageData ? 'trans' : 'orig');
 
   result.style.display = 'block';
 }
